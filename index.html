@@ -2,61 +2,48 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>페어 디데이</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>12월 11일 디데이 달력</title>
+<meta name="claude:search" content="12월 11일을 보여 주는 올리브색 노션 스타일 달력 위젯. 연도 2026과 요일 한자, 매일 늘어나는 날짜 카운터가 있다. D-day calendar widget.">
 <style>
-  :root { --a:#355743; --b:#D98F91; --bg:#ffffff; --ink:#37352f; --sub:#787774; color-scheme: light dark; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#191919; --ink:#e6e6e4; --sub:#9b9a97; } }
-  * { box-sizing: border-box; margin: 0; }
-  body { background: var(--bg); color: var(--ink);
-         font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-         display: grid; place-items: center end; min-height: 100vh; text-align: center; padding: 12px; }
-  main { width: min(280px, 100%); container-type: inline-size; }
-  .cards { display: flex; gap: 8px; }
-  .card { flex: 1; position: relative; aspect-ratio: 4 / 5; border-radius: 16px; background: var(--a); color: #fff;
-          display: grid; place-items: center; container-type: inline-size; }
-  .card::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--bg); }
-  .card b { font-size: 62cqw; line-height: 1; font-variant-numeric: tabular-nums; }
-  .card small { position: absolute; bottom: 8px; right: 10px; font-size: 15px; font-weight: 700; }
-  #year { right: auto; left: 10px; }
-  #dday { font-size: 27cqw; line-height: 1.1; white-space: nowrap; font-weight: 700; margin-top: 10px; color: var(--b); }
+:root{color-scheme:light;--olive:#363D2A;--page:#fff;--card:#fdfdfa;--ink:#363D2A;--line:#d9dcd1;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--page:#191919;--card:#22241e;--ink:#c5cfb0;--line:#3c4032}}
+:root[data-theme="dark"]{color-scheme:dark;--page:#191919;--card:#22241e;--ink:#c5cfb0;--line:#3c4032}
+*{box-sizing:border-box;margin:0}
+body{background:var(--page);color:var(--ink);font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:18px;padding:28px 16px}
+.cal{width:min(300px,100%);background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+.top{background:var(--olive);color:var(--on);text-align:center;padding:14px 0 12px;font-size:20px;font-weight:600;position:relative}
+.top::before,.top::after{content:"";position:absolute;top:18px;width:12px;height:12px;border-radius:50%;background:var(--card)}
+.top::before{left:28px}.top::after{right:28px}
+.date{text-align:center;font-size:76px;font-weight:600;line-height:1;padding:52px 0 44px;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:0 22px 18px;font-size:18px}
+.dday{width:min(300px,100%);background:var(--olive);color:var(--on);border-radius:14px;padding:14px;text-align:center}
+.dday b{display:block;font-size:34px}
+.dday label{font-size:13px;display:inline-flex;gap:8px;align-items:center;margin-top:4px}
+.dday input{font:inherit;color:#363D2A;background:#fff;color-scheme:light;border:0;border-radius:6px;padding:3px 6px}
+.flip{width:min(340px,100%);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{position:relative;aspect-ratio:4/5;background:var(--olive);color:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 clamp(56px,23vw,92px)/1 system-ui,sans-serif}
+.tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--page)}
+.tile small{position:absolute;bottom:12px;font:600 16px system-ui,sans-serif}
+.tile .l{left:14px}.tile .r{right:14px}
+.dday{width:min(340px,100%)}
 </style>
 </head>
 <body>
-<main>
-  <div class="cards">
-    <div class="card"><b id="m"></b><small id="year"></small></div>
-    <div class="card"><b id="d"></b><small id="week"></small></div>
-  </div>
-  <p id="dday"></p>
-</main>
+<div class="flip">
+  <div class="tile">12<small class="l">2026</small></div>
+  <div class="tile">11<small class="r" lang="zh">金</small></div>
+</div>
+<div class="dday">
+  <b id="n" lang="zh">+399日</b>
+</div>
 <script>
-  const DEFAULT_DATE = "2025-11-08";
-
-  const q = new URLSearchParams(location.search);
-  ["a", "b"].forEach(k => {
-    if (/^[0-9a-f]{6}$/i.test(q.get(k) || "")) document.documentElement.style.setProperty("--" + k, "#" + q.get(k));
-  });
-  const date = q.get("date") || DEFAULT_DATE;
-
-  function render() {
-    const now = new Date();
-    document.getElementById("m").textContent = String(now.getMonth() + 1).padStart(2, "0");
-    document.getElementById("year").textContent = now.getFullYear();
-    document.getElementById("d").textContent = String(now.getDate()).padStart(2, "0");
-    document.getElementById("week").textContent = "日月火水木金土"[now.getDay()];
-
-    const [y, m, d] = date.split("-").map(Number);
-    const diff = Math.round(
-      (Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-
-    const dday = document.getElementById("dday");
-    if (Number.isNaN(diff)) { dday.textContent = "날짜 확인"; return; }
-    dday.textContent = diff > 0 ? "D-" + diff : diff === 0 ? "D-DAY" : "D+" + (1 - diff);
-  }
-
-  render();
-  setInterval(render, 60000);
+const n=document.getElementById('n');
+function draw(){
+  const now=new Date();
+  n.textContent='+'+(Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2025,10,8))/864e5)+1)+'日';
+}
+draw();setInterval(draw,60000);
 </script>
 </body>
 </html>
