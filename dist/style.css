@@ -1,0 +1,54 @@
+* {
+  box-sizing: border-box;
+}
+
+.chat {
+  background: transparent;
+  padding: 24px;
+  font-family: sans-serif;
+  width: 100%;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.left {
+  align-items: flex-start;
+}
+
+.right {
+  align-items: flex-end;
+}
+
+.name {
+  font-size: 11px;
+  color: #888888;
+  padding: 0 5px;
+}
+
+.bubble {
+  padding: 12px 18px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  width: fit-content;
+  max-width: 85%;
+}
+
+/* 당보 - 딥 포레스트 */
+.left .bubble {
+  background: #355743;
+  color: #FFFFFF;
+  border-bottom-left-radius: 5px;
+}
+
+/* 청명 - 더스티 로즈 */
+.right .bubble {
+  background: #D98F91;
+  color: #FFFFFF;
+  border-bottom-right-radius: 5px;
+}
