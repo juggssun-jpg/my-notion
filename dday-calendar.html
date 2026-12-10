@@ -36,8 +36,8 @@ body{padding:0;gap:8px;overflow:hidden}
 </head>
 <body>
 <div class="flip">
-  <div class="tile">12<small class="l">2026</small></div>
-  <div class="tile">11<small class="r" lang="zh">金</small></div>
+  <div class="tile"><span id="mm">12</span><small class="l" id="yy">2026</small></div>
+  <div class="tile"><span id="dd">11</span><small class="r" lang="zh" id="wd">金</small></div>
 </div>
 <div class="dday">
   <b id="n" lang="zh">+399日</b>
@@ -45,7 +45,9 @@ body{padding:0;gap:8px;overflow:hidden}
 <script>
 const n=document.getElementById('n');
 function draw(){
-  const now=new Date();
+  const now=new Date(),p2=v=>String(v).padStart(2,'0');
+  mm.textContent=p2(now.getMonth()+1);dd.textContent=p2(now.getDate());
+  yy.textContent=now.getFullYear();wd.textContent='日月火水木金土'[now.getDay()];
   n.textContent='+'+(Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2025,10,8))/864e5)+1)+'日';
 }
 draw();setInterval(draw,60000);
