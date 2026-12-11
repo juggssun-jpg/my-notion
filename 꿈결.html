@@ -5,19 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>꿈결</title>
 <style>
-  :root { color-scheme: light; --bg: #ffffff; --text: #37352f; }
+  :root { color-scheme: light; --bg:#fff; --text:#37352f; --green:#4d573e; --soft:#4d573e; }
   @media (prefers-color-scheme: dark) {
-    :root { color-scheme: dark; --bg: #191919; --text: #d4d4d4; }
+    :root { color-scheme: dark; --bg:#191919; --text:#d4d4d4; }
   }
-  body {
-    margin: 0;
-    padding: 3px 2px;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.5 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-    white-space: nowrap;
-  }
+  body { margin:0; padding:3px 2px; background:var(--bg); color:var(--text);
+    font:16px/1.5 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:350px; margin:12px auto 0; overflow:hidden; border:2px solid var(--soft); border-radius:14px; }
+  header { background:var(--soft); height:56px; font-size:18px; display:flex; justify-content:space-between; align-items:center; color:#fff; font-weight:600; }
+  button { border:0; background:none; color:#fff; font-size:20px; cursor:pointer; padding:0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; padding:8px; }
+  .grid > * { height:36px; line-height:36px; border-radius:8px; color:inherit; text-decoration:none; }
+  .week { color:var(--green); font-size:13px; font-weight:700; }
+  .grid a, .grid .today { width:36px; justify-self:center; border-radius:50%; background:var(--green); color:#fff; font-weight:600; }
+  a:hover { opacity:.8; }
 </style>
 </head>
-<body>那梦间似闻之声</body>
+<body>
+<div>那梦间似闻之声</div>
+<main>
+  <header><button id="prev" aria-label="이전 달">‹</button><span id="title"></span><button id="next" aria-label="다음 달">›</button></header>
+  <div class="grid" id="cal" lang="zh-CN"></div>
+</main>
+<script>
+let links = {}, offset = 0;
+const pad = n => String(n).padStart(2, '0');
+function draw() {
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  const y = first.getFullYear(), m = first.getMonth();
+  document.getElementById('title').textContent = y + '年 ' + (m + 1) + '月';
+  const cal = document.getElementById('cal');
+  cal.innerHTML = '';
+  const add = (tag, text, cls) => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (cls) el.className = cls;
+    cal.appendChild(el);
+    return el;
+  };
+  [...'日月火水木金土'].forEach(d => add('span', d, 'week'));
+  for (let i = 0; i < first.getDay(); i++) add('span', '');
+  const last = new Date(y, m + 1, 0).getDate();
+  for (let d = 1; d <= last; d++) {
+    const url = links[y + '-' + pad(m + 1) + '-' + pad(d)];
+    const isToday = new Date(y, m, d).toDateString() === now.toDateString();
+    const el = add(url ? 'a' : 'span', d, isToday ? 'today' : '');
+    if (url) { el.href = url; el.target = '_blank'; el.rel = 'noopener'; }
+  }
+}
+document.getElementById('prev').onclick = () => { offset--; draw(); };
+document.getElementById('next').onclick = () => { offset++; draw(); };
+draw();
+let day = new Date().toDateString();
+setInterval(() => { const t = new Date().toDateString(); if (t !== day) { day = t; draw(); } }, 60000);
+const s = document.createElement('script');
+s.src = '꿈결-links.js?t=' + Date.now();
+s.onload = () => { links = window.LINKS || {}; draw(); };
+document.body.appendChild(s);
+</script>
+</body>
 </html>
