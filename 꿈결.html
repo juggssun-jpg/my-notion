@@ -23,6 +23,10 @@
   .week { opacity:.85; }
   .grid { grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px 0; }
   .grid > * { width:100%; max-width:34px; height:auto; aspect-ratio:1; }
+  .grid a:not(.today) { background:none; color:#fff; font-weight:400; text-shadow:0 1px 3px rgba(0,0,0,.7); }
+  .grid a { position:relative; }
+  .grid a::after { content:''; position:absolute; bottom:1px; left:50%; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:#fff; }
+  .grid a.today::after { bottom:-5px; }
 </style>
 </head>
 <body>
