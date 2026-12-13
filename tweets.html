@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>트윗 갤러리</title>
+<style>
+  :root{color-scheme:light dark}
+  body{margin:0;padding:8px;background:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  main{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  a{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#56603f;color:#fff;text-decoration:none;font-size:14px}
+  img{width:100%;height:100%;object-fit:cover;transition:opacity .2s}
+  a:hover img{opacity:.8}
+</style>
+</head>
+<body>
+<main id="grid"></main>
+<script>
+// 새 트윗은 아래 목록에 링크를 한 줄씩 추가하세요
+const TWEETS = `
+https://x.com/bakbak__2/status/1988635793372377201
+https://x.com/bakbak__2/status/1993003067135213613
+https://x.com/bakbak__2/status/1998418093505429726
+https://x.com/bakbak__2/status/2010972471940534433
+https://x.com/bakbak__2/status/2014020270554751391
+https://x.com/bakbak__2/status/2016889084556579053
+https://x.com/bakbak__2/status/2027789193930543599
+https://x.com/bakbak__2/status/2033433037061714084
+https://x.com/bakbak__2/status/2049725009585934586
+https://x.com/bakbak__2/status/2075271874838454337
+https://x.com/bakbak__2/status/2119777809723961426
+https://x.com/bakbak__2/status/2120904197147386077
+https://x.com/bakbak__2/status/2129982159201112378
+`;
+
+const grid = document.getElementById("grid");
+for (const url of TWEETS.split(/\s+/)) {
+  const id = (url.match(/status\/(\d+)/) || [])[1];
+  if (!id) continue;
+  const card = document.createElement("a");
+  card.href = url;
+  card.target = "_blank";
+  card.rel = "noopener";
+  card.textContent = "트윗 보기";
+  grid.append(card);
+
+  fetch("https://api.fxtwitter.com/status/" + id)
+    .then(r => r.json())
+    .then(({ tweet }) => {
+      const media = tweet && tweet.media;
+      const src = media?.photos?.[0]?.url || media?.videos?.[0]?.thumbnail_url;
+      if (!src) return;
+      const img = new Image();
+      img.alt = "트윗 그림";
+      img.referrerPolicy = "no-referrer";
+      img.onload = () => card.replaceChildren(img);
+      img.src = src;
+    })
+    .catch(() => {});
+}
+</script>
+</body>
+</html>
